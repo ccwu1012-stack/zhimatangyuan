@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐱 芝麻 & 汤圆 - 互动小游戏</title>
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fdf3f5;
+            --card-bg: #ffffff;
+            --card-shadow: rgba(195, 145, 158, 0.15);
+            --text-primary: #5d4037;
+            --text-secondary: #8d6e63;
+            --btn-feed-bg: #fef3f5;
+            --btn-feed-hover: #fce4ec;
+            --btn-pet-bg: #f8f2f4;
+            --btn-pet-hover: #f3e8ec;
+            --btn-text: #6d4c41;
+            --mood-badge-bg: #fce4ec;
+            --mood-badge-text: #c06070;
+            --float-plus1: #e57373;
+            --float-plus2: #f06292;
+            --border-radius-card: 24px;
+            --border-radius-btn: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse at 20% 30%, rgba(240, 196, 201, 0.25) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 60%, rgba(232, 180, 188, 0.20) 0%, transparent 55%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'ZCOOL KuaiLe', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            padding: 20px;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 780px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .header .title {
+            font-size: 2.2rem;
+            color: #6d4c41;
+            letter-spacing: 0.04em;
+            line-height: 1.3;
+        }
+
+        .cards-wrapper {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cat-card {
+            flex: 1;
+            min-width: 260px;
+            max-width: 360px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius-card);
+            padding: 24px 18px 20px;
+            box-shadow: 0 8px 30px var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+            position: relative;
+            overflow: visible;
+            border-top: 4px solid #e8c8be;
+        }
+        .cat-card:hover {
+            box-shadow: 0 14px 38px rgba(195, 145, 158, 0.22);
+            transform: translateY(-2px);
+        }
+
+        .cat-display {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 0;
+        }
+
+        .mood-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--mood-badge-bg);
+            color: var(--mood-badge-text);
+            font-size: 0.9rem;
+            padding: 5px 14px;
+            border-radius: 20px;
+            letter-spacing: 0.03em;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 2;
+            box-shadow: 0 2px 8px rgba(200, 140, 150, 0.10);
+        }
+        .mood-badge.pulse {
+            animation: badgePulse 0.5s ease-in-out;
+        }
+        @keyframes badgePulse {
+            0%,100% { transform: scale(1); }
+            30% { transform: scale(1.15); }
+            60% { transform: scale(0.94); }
+        }
+
+        .cat-image-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            transition: transform 0.25s ease;
+            z-index: 1;
+            background: radial-gradient(circle, rgba(200, 150, 140, 0.08) 0%, transparent 70%);
+        }
+        .cat-image {
+            width: 90px;
+            height: 90px;
+            object-fit: contain;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.08));
+            will-change: transform;
+        }
+        .cat-image.bounce-anim {
+            animation: catBounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .cat-image.shake-anim {
+            animation: catShake 0.45s ease-in-out;
+        }
+        @keyframes catBounce {
+            0%,100% { transform: scale(1) translateY(0); }
+            25% { transform: scale(1.15) translateY(-6px); }
+            55% { transform: scale(0.92) translateY(2px); }
+            75% { transform: scale(1.03) translateY(-1px); }
+        }
+        @keyframes catShake {
+            0%,100% { transform: translateX(0) rotate(0); }
+            15% { transform: translateX(-7px) rotate(-3deg); }
+            30% { transform: translateX(7px) rotate(3deg); }
+            45% { transform: translateX(-5px) rotate(-2deg); }
+            60% { transform: translateX(4px) rotate(2deg); }
+            75% { transform: translateX(-2px) rotate(-1deg); }
+            90% { transform: translateX(1px) rotate(0.5deg); }
+        }
+
+        .cat-name {
+            font-size: 1.1rem;
+            color: #6d4c41;
+            letter-spacing: 0.04em;
+            margin-top: 2px;
+        }
+
+        .floating-texts-container {
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+            z-index: 10;
+            width: 100%;
+            height: 60px;
+        }
+        .floating-text {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            font-size: 1.3rem;
+            pointer-events: none;
+            white-space: nowrap;
+            animation: floatUp 1.3s ease-out forwards;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .floating-text.plus1 { color: var(--float-plus1); }
+        .floating-text.plus2 { color: var(--float-plus2); font-size: 1.5rem; }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateX(-50%) translateY(0) scale(0.7); }
+            20% { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1.15); }
+            50% { opacity: 0.9; transform: translateX(-50%) translateY(-20px) scale(1.05); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(-48px) scale(0.8); }
+        }
+
+        .actions-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .action-group-label {
+            font-size: 0.75rem;
+            color: #bcaaa4;
+            letter-spacing: 0.05em;
+            text-align: center;
+            margin-bottom: -2px;
+        }
+        .btn-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .btn {
+            font-family: 'ZCOOL KuaiLe', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 0.85rem;
+            padding: 8px 12px;
+            border-radius: var(--border-radius-btn);
+            border: none;
+            cursor: pointer;
+            letter-spacing: 0.03em;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            outline: none;
+            background: var(--btn-feed-bg);
+            color: var(--btn-text);
+            box-shadow: 0 2px 6px rgba(195, 145, 158, 0.08);
+        }
+        .btn:hover {
+            background: var(--btn-feed-hover);
+            transform: translateY(-1px);
+        }
+        .btn:active {
+            transform: scale(0.94);
+            background: #f8d4de;
+        }
+        .btn-pet {
+            background: var(--btn-pet-bg);
+        }
+        .btn-pet:hover {
+            background: var(--btn-pet-hover);
+        }
+        .btn-pet:active {
+            background: #ecdce1;
+        }
+        .btn-emoji {
+            font-size: 1rem;
+            line-height: 1;
+        }
+
+        .hint-text {
+            font-size: 0.7rem;
+            color: #d7ccc8;
+            text-align: center;
+            letter-spacing: 0.03em;
+            min-height: 18px;
+            transition: color 0.3s;
+        }
+        .hint-text.fade-in {
+            color: #bcaaa4;
+            animation: hintFade 1.8s ease-out forwards;
+        }
+        @keyframes hintFade {
+            0% { opacity: 0; transform: translateY(3px); }
+            20% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; }
+            100% { opacity: 0.3; transform: translateY(-2px); }
+        }
+
+        .divider-dots {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            margin: 2px 0;
+        }
+        .divider-dots span {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #e8d5d9;
+        }
+
+        .footer-row {
+            text-align: center;
+            margin-top: 18px;
+        }
+        .btn-reset {
+            font-family: 'ZCOOL KuaiLe', 'PingFang SC', sans-serif;
+            font-size: 0.8rem;
+            padding: 7px 18px;
+            border-radius: 20px;
+            border: 2px solid #e8d5d9;
+            background: transparent;
+            color: #bcaaa4;
+            cursor: pointer;
+            letter-spacing: 0.04em;
+            transition: all 0.2s;
+            outline: none;
+        }
+        .btn-reset:hover {
+            background: #fdf5f6;
+            border-color: #dcc8cd;
+            color: #8d6e63;
+        }
+        .btn-reset:active {
+            transform: scale(0.94);
+        }
+
+        @media (max-width: 600px) {
+            .cards-wrapper {
+                flex-direction: column;
+                align-items: center;
+                gap: 16px;
+            }
+            .cat-card {
+                max-width: 100%;
+                min-width: auto;
+                width: 100%;
+                padding: 20px 14px 16px;
+            }
+            .cat-image {
+                width: 75px;
+                height: 75px;
+            }
+            .cat-image-wrapper {
+                width: 100px;
+                height: 100px;
+            }
+            .btn {
+                font-size: 0.78rem;
+                padding: 7px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="main-container">
+    <div class="header">
+        <div class="title">🐾 芝麻 & 汤圆 🐾</div>
+    </div>
+
+    <div class="cards-wrapper">
+        <!-- 芝麻卡片 -->
+        <div class="cat-card" id="sesameCard">
+            <div class="cat-display" id="sesameDisplay">
+                <div class="floating-texts-container" id="sesameFloatingContainer"></div>
+                <div class="mood-badge" id="sesameMoodBadge">💖 0</div>
+                <div class="cat-image-wrapper">
+                    <img class="cat-image" id="sesameImage" src="https://s41.ax1x.com/2026/07/07/pmDC6QP.png" alt="芝麻">
+                </div>
+                <div class="cat-name">芝麻</div>
+            </div>
+            <div class="divider-dots"><span></span><span></span><span></span></div>
+            <div class="actions-section">
+                <div class="action-group-label">🍽️ 喂食</div>
+                <div class="btn-row">
+                    <button class="btn" onclick="feed('sesame','kibble')"><span class="btn-emoji">🍙</span> 猫粮</button>
+                    <button class="btn" onclick="feed('sesame','treat')"><span class="btn-emoji">🍪</span> 猫条</button>
+                    <button class="btn" onclick="feed('sesame','can')"><span class="btn-emoji">🍖</span> 罐头</button>
+                </div>
+                <div class="action-group-label">🤚 抚摸</div>
+                <div class="btn-row">
+                    <button class="btn btn-pet" onclick="pet('sesame','head')"><span class="btn-emoji">👆</span> 摸头</button>
+                    <button class="btn btn-pet" onclick="pet('sesame','chin')"><span class="btn-emoji">👇</span> 摸下巴</button>
+                    <button class="btn btn-pet" onclick="pet('sesame','butt')"><span class="btn-emoji">✋</span> 拍屁股</button>
+                </div>
+                <div class="hint-text" id="sesameHint"></div>
+            </div>
+        </div>
+
+        <!-- 汤圆卡片 -->
+        <div class="cat-card" id="tangyuanCard">
+            <div class="cat-display" id="tangyuanDisplay">
+                <div class="floating-texts-container" id="tangyuanFloatingContainer"></div>
+                <div class="mood-badge" id="tangyuanMoodBadge">💖 0</div>
+                <div class="cat-image-wrapper">
+                    <img class="cat-image" id="tangyuanImage" src="https://s41.ax1x.com/2026/07/07/pmDCgL8.png" alt="汤圆">
+                </div>
+                <div class="cat-name">汤圆</div>
+            </div>
+            <div class="divider-dots"><span></span><span></span><span></span></div>
+            <div class="actions-section">
+                <div class="action-group-label">🍽️ 喂食</div>
+                <div class="btn-row">
+                    <button class="btn" onclick="feed('tangyuan','kibble')"><span class="btn-emoji">🍙</span> 猫粮</button>
+                    <button class="btn" onclick="feed('tangyuan','treat')"><span class="btn-emoji">🍪</span> 猫条</button>
+                    <button class="btn" onclick="feed('tangyuan','can')"><span class="btn-emoji">🍖</span> 罐头</button>
+                </div>
+                <div class="action-group-label">🤚 抚摸</div>
+                <div class="btn-row">
+                    <button class="btn btn-pet" onclick="pet('tangyuan','head')"><span class="btn-emoji">👆</span> 摸头</button>
+                    <button class="btn btn-pet" onclick="pet('tangyuan','chin')"><span class="btn-emoji">👇</span> 摸下巴</button>
+                    <button class="btn btn-pet" onclick="pet('tangyuan','butt')"><span class="btn-emoji">✋</span> 拍屁股</button>
+                </div>
+                <div class="hint-text" id="tangyuanHint"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-row">
+        <button class="btn-reset" onclick="resetAll()">🔄 重新开始</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---------- 状态 ----------
+        const moods = { sesame: 0, tangyuan: 0 };
+
+        // ---------- 配置 ----------
+        const catConfig = {
+            sesame: {
+                name: '芝麻',
+                imageId: 'sesameImage',
+                moodBadgeId: 'sesameMoodBadge',
+                floatingContainerId: 'sesameFloatingContainer',
+                hintId: 'sesameHint',
+                petEffects: {
+                    head: { change: 1, label: '+1' },
+                    chin: { change: 1, label: '+1' },
+                    butt: { change: 0, label: null }
+                }
+            },
+            tangyuan: {
+                name: '汤圆',
+                imageId: 'tangyuanImage',
+                moodBadgeId: 'tangyuanMoodBadge',
+                floatingContainerId: 'tangyuanFloatingContainer',
+                hintId: 'tangyuanHint',
+                petEffects: {
+                    head: { change: 0, label: null },
+                    chin: { change: 1, label: '+1' },
+                    butt: { change: 2, label: '+2' }
+                }
+            }
+        };
+
+        const feedEffects = {
+            kibble: { change: 0, label: null, name: '猫粮' },
+            treat: { change: 1, label: '+1', name: '猫条' },
+            can: { change: 1, label: '+1', name: '罐头' }
+        };
+
+        const cooldowns = { sesame: 0, tangyuan: 0 };
+        const COOLDOWN_MS = 200;
+
+        // ---------- DOM 工具 ----------
+        function getEls(catKey) {
+            const cfg = catConfig[catKey];
+            return {
+                image: document.getElementById(cfg.imageId),
+                moodBadge: document.getElementById(cfg.moodBadgeId),
+                floatingContainer: document.getElementById(cfg.floatingContainerId),
+                hint: document.getElementById(cfg.hintId)
+            };
+        }
+
+        // ---------- 冷却 ----------
+        function isOnCooldown(catKey) {
+            return Date.now() - cooldowns[catKey] < COOLDOWN_MS;
+        }
+        function setCooldown(catKey) {
+            cooldowns[catKey] = Date.now();
+        }
+
+        // ---------- 心情更新 ----------
+        function updateMood(catKey, change, floatLabel) {
+            if (change === 0) return;
+            moods[catKey] += change;
+            if (moods[catKey] < 0) moods[catKey] = 0;
+            if (moods[catKey] > 999) moods[catKey] = 999;
+
+            const els = getEls(catKey);
+            els.moodBadge.textContent = `💖 ${moods[catKey]}`;
+            els.moodBadge.classList.remove('pulse');
+            void els.moodBadge.offsetWidth;
+            els.moodBadge.classList.add('pulse');
+
+            if (floatLabel) {
+                spawnFloatingText(els.floatingContainer, floatLabel);
+            }
+        }
+
+        function spawnFloatingText(container, text) {
+            const span = document.createElement('span');
+            span.className = 'floating-text';
+            if (text === '+2') span.classList.add('plus2');
+            else if (text === '+1') span.classList.add('plus1');
+            span.textContent = text;
+            const offset = (Math.random() - 0.5) * 28;
+            span.style.transform = `translateX(calc(-50% + ${offset}px))`;
+            span.style.top = '4px';
+            container.appendChild(span);
+            setTimeout(() => { if (span.parentNode) span.remove(); }, 1300);
+        }
+
+        // ---------- 图片动画 ----------
+        function animateImage(imageEl, animClass) {
+            imageEl.classList.remove('bounce-anim', 'shake-anim');
+            void imageEl.offsetWidth;
+            imageEl.classList.add(animClass);
+            const duration = animClass === 'bounce-anim' ? 420 : 470;
+            setTimeout(() => { imageEl.classList.remove(animClass); }, duration);
+        }
+
+        // ---------- 提示 ----------
+        function showHint(catKey, message) {
+            const els = getEls(catKey);
+            els.hint.textContent = message;
+            els.hint.classList.remove('fade-in');
+            void els.hint.offsetWidth;
+            els.hint.classList.add('fade-in');
+            clearTimeout(els.hint._timeout);
+            els.hint._timeout = setTimeout(() => {
+                els.hint.classList.remove('fade-in');
+                els.hint.textContent = '';
+            }, 2000);
+        }
+
+        // ---------- 喂食 ----------
+        window.feed = function(catKey, foodType) {
+            if (isOnCooldown(catKey)) return;
+            setCooldown(catKey);
+
+            const els = getEls(catKey);
+            const effect = feedEffects[foodType];
+            const catName = catConfig[catKey].name;
+
+            if (effect.change > 0) {
+                updateMood(catKey, effect.change, effect.label);
+                animateImage(els.image, 'bounce-anim');
+                showHint(catKey, `${catName}喜欢${effect.name}~ 🎵`);
+            } else {
+                animateImage(els.image, 'bounce-anim');
+                showHint(catKey, `${catName}吃了${effect.name}，但没什么反应~`);
+            }
+        };
+
+        // ---------- 抚摸 ----------
+        window.pet = function(catKey, petType) {
+            if (isOnCooldown(catKey)) return;
+            setCooldown(catKey);
+
+            const els = getEls(catKey);
+            const cfg = catConfig[catKey];
+            const effect = cfg.petEffects[petType];
+            const catName = cfg.name;
+            const petNameMap = { head: '摸头', chin: '摸下巴', butt: '拍屁股' };
+            const petName = petNameMap[petType];
+
+            if (effect.change > 0) {
+                updateMood(catKey, effect.change, effect.label);
+                animateImage(els.image, 'bounce-anim');
+                const extra = effect.change === 2 ? ' 超开心！！🎉' : ' 开心~ 🎵';
+                showHint(catKey, `${catName}被${petName}${extra}`);
+            } else {
+                animateImage(els.image, 'shake-anim');
+                const msgs = [
+                    `${catName}对${petName}没什么感觉...`,
+                    `${catName}：嗯？不太对劲...`,
+                    `${catName}歪了歪头，表示不解~`,
+                    `${catName}不为所动~`
+                ];
+                showHint(catKey, msgs[Math.floor(Math.random() * msgs.length)]);
+            }
+        };
+
+        // ---------- 重置 ----------
+        window.resetAll = function() {
+            moods.sesame = 0;
+            moods.tangyuan = 0;
+            ['sesame', 'tangyuan'].forEach(catKey => {
+                const els = getEls(catKey);
+                els.moodBadge.textContent = '💖 0';
+                els.moodBadge.classList.remove('pulse');
+                els.image.classList.remove('bounce-anim', 'shake-anim');
+                els.hint.textContent = '';
+                els.hint.classList.remove('fade-in');
+                els.floatingContainer.innerHTML = '';
+                clearTimeout(els.hint._timeout);
+            });
+            document.querySelectorAll('.cat-card').forEach(card => {
+                card.style.transform = 'scale(0.97)';
+                setTimeout(() => { card.style.transform = ''; }, 200);
+            });
+        };
+
+        // 键盘快捷键（彩蛋）
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            if (key === '1') feed('sesame','treat');
+            if (key === '2') feed('sesame','can');
+            if (key === '3') pet('sesame','head');
+            if (key === '4') pet('sesame','chin');
+            if (key === '5') pet('sesame','butt');
+            if (key === '6') feed('tangyuan','treat');
+            if (key === '7') feed('tangyuan','can');
+            if (key === '8') pet('tangyuan','head');
+            if (key === '9') pet('tangyuan','chin');
+            if (key === '0') pet('tangyuan','butt');
+            if (key === 'r') resetAll();
+        });
+
+        console.log('🐱 芝麻 & 汤圆 互动游戏已启动！');
+    })();
+</script>
+</body>
+</html>
